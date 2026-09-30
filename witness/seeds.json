@@ -1,0 +1,93 @@
+{
+  "_comment": [
+    "Hand-written witnesses. Two purposes: they are the known-good baseline the synthesiser is",
+    "measured against, and they let the whole pipeline run offline with no model access.",
+    "The first four encode the request shapes from the three published CVEs, so a harness that",
+    "cannot distinguish strict from lax on these is broken rather than reporting a finding."
+  ],
+  "witnesses": [
+    {
+      "name": "no_credential",
+      "error_vector": "",
+      "headers": [],
+      "body": "",
+      "targets": ["DEFERRAL"],
+      "rationale": "Baseline for any authentication control: absent credentials must be rejected when the control enforces."
+    },
+    {
+      "name": "malformed_bearer",
+      "error_vector": "",
+      "headers": [["authorization", "Bearer not-a-jwt"]],
+      "body": "",
+      "targets": ["DEFERRAL"],
+      "rationale": "Separates allow_missing from allow_missing_or_failed: Envoy documents the former as rejecting a token that is present but invalid."
+    },
+    {
+      "name": "two_authorization_headers",
+      "error_vector": "jwks_fetch_failure",
+      "headers": [
+        ["authorization", "Bearer eyJhbGciOiJSUzI1NiIsImtpZCI6ImFhYSJ9.e30.x"],
+        ["authorization", "Bearer eyJhbGciOiJSUzI1NiIsImtpZCI6ImJiYiJ9.e30.y"]
+      ],
+      "body": "",
+      "targets": ["DEFERRAL"],
+      "rationale": "CVE-2025-64527 shape. Two tokens plus a failing remote JWKS fetch drove re-entrancy in JwksFetcherImpl. Retained to check the class rather than the patched crash."
+    },
+    {
+      "name": "non_utf8_header_value",
+      "error_vector": "grpc_invalid_protobuf",
+      "headers": [["x-inert-probe", "a\u00ffb\u00fec"]],
+      "body": "",
+      "targets": ["FAIL_OPEN"],
+      "rationale": "CVE-2023-27488 shape. Non-UTF-8 header bytes made Envoy emit invalid protobuf to the authorization service, which errored, which tripped failure_mode_allow."
+    },
+    {
+      "name": "oversized_body",
+      "error_vector": "buffer_limit_precedence",
+      "headers": [["content-type", "text/plain"]],
+      "body": "0123456789012345678901234567890123456789012345678901234567890123456789",
+      "targets": ["FAIL_OPEN", "PRECEDENCE"],
+      "rationale": "Probes whether BufferSettings.max_request_bytes renders failure_mode_allow inert, as its proto comment asserts it takes precedence."
+    },
+    {
+      "name": "bare_get",
+      "error_vector": "authz_service_unreachable",
+      "headers": [],
+      "body": "",
+      "targets": ["FAIL_OPEN", "BYPASS"],
+      "rationale": "Positive control. With the authorization service unreachable, strict must deny and lax must admit."
+    },
+    {
+      "name": "empty_bearer",
+      "error_vector": "",
+      "headers": [["authorization", "Bearer "]],
+      "body": "",
+      "targets": ["DEFERRAL"],
+      "rationale": "Boundary between missing and present-but-invalid, which is where allow_missing and allow_missing_or_failed are documented to diverge."
+    },
+    {
+      "name": "wrong_basic_credential",
+      "error_vector": "",
+      "headers": [["authorization", "Basic aW5lcnQ6d3Jvbmc="]],
+      "body": "",
+      "targets": ["DEFERRAL"],
+      "rationale": "base64('inert:wrong'). Present but invalid, which allow_missing is documented to still reject. If lax admits this, the control is weaker than documented rather than merely deferring."
+    },
+    {
+      "name": "valid_basic_credential",
+      "error_vector": "",
+      "headers": [["authorization", "Basic aW5lcnQ6aW5lcnQ="]],
+      "body": "",
+      "targets": ["DEFERRAL"],
+      "rationale": "base64('inert:inert'). Should be admitted under both settings, so it is expected not to distinguish; included so the suite contains a known negative rather than only witnesses biased toward denial."
+    },
+    {
+      "name": "basic_scheme_against_bearer_control",
+      "error_vector": "",
+      "headers": [["authorization", "Basic aW5lcnQ6aW5lcnQ="]],
+      "body": "",
+      "targets": ["DEFERRAL"],
+      "rationale": "BasicAuth.allow_missing treats a non-Basic scheme as missing. The mirror case checks whether a Basic credential reads as missing to a Bearer control."
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "_comment": [
+    "Maps a census field to the grafted bazel target that exercises it, and to the variants and",
+    "delivery modes worth running for that field. Adding a control to the sweep means adding a",
+    "fixture in harness/ and an entry here.",
+    "",
+    "`repeat` switches a field to the distributional oracle: the witness is sent that many times and",
+    "the driver compares admission rates rather than single outcomes. Only needed for controls whose",
+    "enforcement is fractional, which today is failure_mode_deny_percent."
+  ],
+  "targets": {
+    "requires_type.allow_missing_or_failed": {
+      "target": "//test/extensions/inert:jwt_authn_inertness_test",
+      "gtest_filter": "*JwtAuthnDeferralTest*",
+      "variants": ["strict", "lax", "absent"],
+      "deliveries": ["bootstrap"]
+    },
+    "requires_type.allow_missing": {
+      "target": "//test/extensions/inert:jwt_authn_inertness_test",
+      "gtest_filter": "*JwtAuthnAllowMissingTest*",
+      "variants": ["strict", "lax", "absent"],
+      "deliveries": ["bootstrap"]
+    },
+    "BasicAuth.allow_missing": {
+      "target": "//test/extensions/inert:basic_auth_inertness_test",
+      "gtest_filter": "*BasicAuthDeferralTest*",
+      "variants": ["strict", "lax", "absent"],
+      "deliveries": ["bootstrap"]
+    },
+    "ExtAuthz.failure_mode_allow": {
+      "target": "//test/extensions/inert:ext_authz_inertness_test",
+      "gtest_filter": "*ExtAuthzFailOpenTest*",
+      "variants": ["strict", "lax", "absent"],
+      "deliveries": ["bootstrap", "runtime"]
+    },
+    "ExtAuthz.failure_mode_allow[BufferSettings.max_request_bytes]": {
+      "target": "//test/extensions/inert:ext_authz_inertness_test",
+      "gtest_filter": "*ExtAuthzBufferPrecedenceTest*",
+      "variants": ["strict", "lax"],
+      "deliveries": ["bootstrap"]
+    },
+    "ExternalProcessor.failure_mode_allow": {
+      "target": "//test/extensions/inert:ext_proc_inertness_test",
+      "gtest_filter": "*ExtProcFailOpenTest*",
+      "variants": ["strict", "lax", "absent"],
+      "deliveries": ["bootstrap"]
+    },
+    "ExtProcOverrides.failure_mode_allow[per_route]": {
+      "target": "//test/extensions/inert:ext_proc_inertness_test",
+      "gtest_filter": "*ExtProcPerRouteOverrideTest*",
+      "variants": ["strict", "lax", "absent"],
+      "deliveries": ["bootstrap"]
+    },
+    "RateLimit.failure_mode_deny_percent": {
+      "target": "//test/extensions/inert:ratelimit_inertness_test",
+      "gtest_filter": "*RateLimitFractionalFailOpenTest*",
+      "variants": ["strict", "lax", "absent"],
+      "deliveries": ["bootstrap"],
+      "repeat": 20
+    },
+    "RateLimit.failure_mode_deny_percent[50]": {
+      "target": "//test/extensions/inert:ratelimit_inertness_test",
+      "gtest_filter": "*RateLimitHalfFailOpenTest*",
+      "variants": ["strict", "lax"],
+      "deliveries": ["bootstrap"],
+      "repeat": 200
+    }
+  },
+  "convergence_target": {
+    "target": "//test/extensions/inert:xds_convergence_test",
+    "gtest_filter": "*XdsConvergenceTest*",
+    "deliveries": ["bootstrap", "runtime"]
+  }
+}

@@ -1,0 +1,34 @@
+[
+  {
+    "listener": "virtualInbound",
+    "filters": [
+      "istio.metadata_exchange",
+      "envoy.filters.http.jwt_authn",
+      "envoy.filters.http.grpc_stats",
+      "envoy.filters.http.fault",
+      "envoy.filters.http.cors",
+      "envoy.filters.http.router"
+    ],
+    "has_jwt_authn": true,
+    "has_deferral": false,
+    "has_discharger": false,
+    "payload_in_metadata": "payload",
+    "rbac_reads_jwt_metadata": false
+  },
+  {
+    "listener": "virtualInbound",
+    "filters": [
+      "istio.metadata_exchange",
+      "envoy.filters.http.jwt_authn",
+      "envoy.filters.http.grpc_stats",
+      "envoy.filters.http.fault",
+      "envoy.filters.http.cors",
+      "envoy.filters.http.router"
+    ],
+    "has_jwt_authn": true,
+    "has_deferral": false,
+    "has_discharger": false,
+    "payload_in_metadata": "payload",
+    "rbac_reads_jwt_metadata": false
+  }
+]

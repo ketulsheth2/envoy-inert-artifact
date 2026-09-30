@@ -1,0 +1,48 @@
+# The shape Consul emits: the same deferral, but an RBAC filter afterwards reads the label jwt_authn
+# wrote and can reject. This is what "discharged" looks like, and it is the only difference from 01.
+- name: listener-1
+  defaultFilterChain:
+    filters:
+    - name: envoy.filters.network.http_connection_manager
+      typedConfig:
+        '@type': type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+        statPrefix: demo
+        routeConfig:
+          name: demo-routes
+          virtualHosts:
+          - name: all
+            domains: ['*']
+            routes:
+            - name: api
+              match: {prefix: /}
+              route: {cluster: backend}
+        httpFilters:
+        - name: envoy.filters.http.jwt_authn
+          typedConfig:
+            '@type': type.googleapis.com/envoy.extensions.filters.http.jwt_authn.v3.JwtAuthentication
+            providers:
+              example:
+                issuer: https://issuer.example
+                payloadInMetadata: jwt_payload
+            requirementMap:
+              example-or-missing:
+                requiresAny:
+                  requirements:
+                  - providerName: example
+                  - allowMissingOrFailed: {}
+        - name: envoy.filters.http.rbac
+          typedConfig:
+            '@type': type.googleapis.com/envoy.extensions.filters.http.rbac.v3.RBAC
+            rules:
+              action: ALLOW                          # can reject: anything unmatched is denied
+              policies:
+                require-an-identity:
+                  permissions: [{any: true}]
+                  principals:
+                  - metadata:
+                      filter: envoy.filters.http.jwt_authn   # reads the label: yes
+                      path: [{key: jwt_payload}, {key: iss}]
+                      value: {stringMatch: {exact: "https://issuer.example"}}
+        - name: envoy.filters.http.router
+          typedConfig:
+            '@type': type.googleapis.com/envoy.extensions.filters.http.router.v3.Router

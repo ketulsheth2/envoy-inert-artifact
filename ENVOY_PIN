@@ -1,0 +1,10 @@
+# Upstream Envoy pin for all inert experiments.
+#
+# Every finding in this repository must be reproducible against this exact public
+# release. Do not point this at a vendor fork or a local checkout of one.
+#
+# Verify with:  git -C third_party/envoy describe --tags
+#
+ENVOY_REPO=https://github.com/envoyproxy/envoy.git
+ENVOY_TAG=v1.39.0
+ENVOY_RELEASED=2026-07-14

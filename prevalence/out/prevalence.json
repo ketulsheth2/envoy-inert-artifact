@@ -1,0 +1,479 @@
+{
+  "generated": "2026-08-04",
+  "emitters": [
+    {
+      "repo": "istio/istio",
+      "name": "Istio",
+      "org": "istio",
+      "counts": {
+        "fma_snake": 1,
+        "fma_camel": 13,
+        "amof_snake": 0,
+        "amof_camel": 0
+      },
+      "samples": {
+        "fma_snake": [
+          {
+            "path": "pkg/config/validation/testdata/crds/envoyfilter-valid.yaml",
+            "repo": "istio/istio"
+          }
+        ],
+        "fma_camel": [
+          {
+            "path": "pkg/config/gateway/kube/inferenceextension.go",
+            "repo": "istio/istio"
+          },
+          {
+            "path": "pilot/pkg/security/authz/builder/extauthz.go",
+            "repo": "istio/istio"
+          },
+          {
+            "path": "pilot/pkg/xds/filters/filters.go",
+            "repo": "istio/istio"
+          },
+          {
+            "path": "pilot/pkg/networking/core/route/route.go",
+            "repo": "istio/istio"
+          },
+          {
+            "path": "pilot/pkg/config/kube/gateway/route_collections.go",
+            "repo": "istio/istio"
+          }
+        ]
+      },
+      "status": "references",
+      "org_counts": {},
+      "absence_control_count": null
+    },
+    {
+      "repo": "hashicorp/consul",
+      "name": "Consul",
+      "org": "hashicorp",
+      "counts": {
+        "fma_snake": 0,
+        "fma_camel": 9,
+        "amof_snake": 1,
+        "amof_camel": 6
+      },
+      "samples": {
+        "fma_camel": [
+          {
+            "path": "agent/envoyextensions/builtin/ext-authz/ext_authz.go",
+            "repo": "hashicorp/consul"
+          },
+          {
+            "path": "api/config_entry_routes.go",
+            "repo": "hashicorp/consul"
+          },
+          {
+            "path": "agent/envoyextensions/builtin/ext-authz/structs.go",
+            "repo": "hashicorp/consul"
+          },
+          {
+            "path": "agent/structs/config_entry_routes.go",
+            "repo": "hashicorp/consul"
+          },
+          {
+            "path": "agent/envoyextensions/builtin/ext-authz/ext_authz_fields_test.go",
+            "repo": "hashicorp/consul"
+          }
+        ],
+        "amof_snake": [
+          {
+            "path": "agent/xds/jwt_authn.go",
+            "repo": "hashicorp/consul"
+          }
+        ],
+        "amof_camel": [
+          {
+            "path": "agent/xds/jwt_authn.go",
+            "repo": "hashicorp/consul"
+          },
+          {
+            "path": "agent/xds/testdata/jwt_authn/local-provider.golden",
+            "repo": "hashicorp/consul"
+          },
+          {
+            "path": "agent/xds/testdata/jwt_authn/remote-provider.golden",
+            "repo": "hashicorp/consul"
+          },
+          {
+            "path": "agent/xds/testdata/jwt_authn/intention-with-path.golden",
+            "repo": "hashicorp/consul"
+          },
+          {
+            "path": "agent/xds/testdata/jwt_authn/top-level-provider-with-permission.golden",
+            "repo": "hashicorp/consul"
+          }
+        ]
+      },
+      "status": "references",
+      "org_counts": {},
+      "absence_control_count": null
+    },
+    {
+      "repo": "emissary-ingress/emissary",
+      "name": "Emissary (Ambassador)",
+      "org": "emissary-ingress",
+      "counts": {
+        "fma_snake": 13,
+        "fma_camel": 3,
+        "amof_snake": 0,
+        "amof_camel": 0
+      },
+      "samples": {
+        "fma_snake": [
+          {
+            "path": "python/ambassador/src/ambassador/ir/irauth.py",
+            "repo": "emissary-ingress/emissary"
+          },
+          {
+            "path": "pkg/api/getambassador.io/v2/crd_authservice.go",
+            "repo": "emissary-ingress/emissary"
+          },
+          {
+            "path": "pkg/api/getambassador.io/v3alpha1/crd_authservice.go",
+            "repo": "emissary-ingress/emissary"
+          },
+          {
+            "path": "python/ambassador/src/ambassador/envoy/v3/v3httpfilter.py",
+            "repo": "emissary-ingress/emissary"
+          },
+          {
+            "path": "charts/emissary-crds/templates/authservices.yaml",
+            "repo": "emissary-ingress/emissary"
+          }
+        ],
+        "fma_camel": [
+          {
+            "path": "pkg/api/getambassador.io/v2/crd_authservice.go",
+            "repo": "emissary-ingress/emissary"
+          },
+          {
+            "path": "pkg/api/getambassador.io/v3alpha1/crd_authservice.go",
+            "repo": "emissary-ingress/emissary"
+          },
+          {
+            "path": "python/tests/src/tests/kat/t_extauth.py",
+            "repo": "emissary-ingress/emissary"
+          }
+        ]
+      },
+      "status": "references",
+      "org_counts": {},
+      "absence_control_count": null
+    },
+    {
+      "repo": "solo-io/gloo",
+      "name": "Gloo",
+      "org": "solo-io",
+      "counts": {
+        "fma_snake": 0,
+        "fma_camel": 0,
+        "amof_snake": 0,
+        "amof_camel": 0
+      },
+      "samples": {},
+      "status": "indeterminate",
+      "org_counts": {
+        "fma_snake": 1,
+        "fma_camel": 33,
+        "amof_snake": 0,
+        "amof_camel": 21
+      },
+      "absence_control_count": 0
+    },
+    {
+      "repo": "kumahq/kuma",
+      "name": "Kuma",
+      "org": "kumahq",
+      "counts": {
+        "fma_snake": 0,
+        "fma_camel": 0,
+        "amof_snake": 0,
+        "amof_camel": 0
+      },
+      "samples": {},
+      "status": "absent",
+      "org_counts": {
+        "fma_snake": 0,
+        "fma_camel": 0,
+        "amof_snake": 0,
+        "amof_camel": 0
+      },
+      "absence_control_count": 5
+    },
+    {
+      "repo": "projectcontour/contour",
+      "name": "Contour",
+      "org": "projectcontour",
+      "counts": {
+        "fma_snake": 1,
+        "fma_camel": 3,
+        "amof_snake": 0,
+        "amof_camel": 0
+      },
+      "samples": {
+        "fma_snake": [
+          {
+            "path": "design/global-external-authorization-design.md",
+            "repo": "projectcontour/contour"
+          }
+        ],
+        "fma_camel": [
+          {
+            "path": "internal/envoy/v3/listener.go",
+            "repo": "projectcontour/contour"
+          },
+          {
+            "path": "internal/featuretests/v3/authorization_test.go",
+            "repo": "projectcontour/contour"
+          },
+          {
+            "path": "internal/featuretests/v3/global_authorization_test.go",
+            "repo": "projectcontour/contour"
+          }
+        ]
+      },
+      "status": "references",
+      "org_counts": {},
+      "absence_control_count": null
+    },
+    {
+      "repo": "envoyproxy/gateway",
+      "name": "Envoy Gateway",
+      "org": "envoyproxy",
+      "counts": {
+        "fma_snake": 0,
+        "fma_camel": 12,
+        "amof_snake": 3,
+        "amof_camel": 6
+      },
+      "samples": {
+        "fma_camel": [
+          {
+            "path": "internal/xds/translator/extproc.go",
+            "repo": "envoyproxy/gateway"
+          },
+          {
+            "path": "internal/xds/translator/extauth.go",
+            "repo": "envoyproxy/gateway"
+          },
+          {
+            "path": "internal/xds/translator/testdata/out/xds-ir/ext-auth.listeners.yaml",
+            "repo": "envoyproxy/gateway"
+          },
+          {
+            "path": "internal/xds/translator/testdata/out/xds-ir/ext-auth-path-override.listeners.yaml",
+            "repo": "envoyproxy/gateway"
+          },
+          {
+            "path": "internal/xds/translator/testdata/out/xds-ir/ext-proc.listeners.yaml",
+            "repo": "envoyproxy/gateway"
+          }
+        ],
+        "amof_snake": [
+          {
+            "path": "internal/ir/xds.go",
+            "repo": "envoyproxy/gateway"
+          },
+          {
+            "path": "release-notes/current/new_features/9313-support-failopen-to-tolerate-invalid-jwt.md",
+            "repo": "envoyproxy/gateway"
+          },
+          {
+            "path": "internal/xds/translator/testdata/in/xds-ir/jwt-allow-missing-or-failed.yaml",
+            "repo": "envoyproxy/gateway"
+          }
+        ],
+        "amof_camel": [
+          {
+            "path": "internal/xds/translator/jwt.go",
+            "repo": "envoyproxy/gateway"
+          },
+          {
+            "path": "internal/ir/xds.go",
+            "repo": "envoyproxy/gateway"
+          },
+          {
+            "path": "internal/gatewayapi/securitypolicy.go",
+            "repo": "envoyproxy/gateway"
+          },
+          {
+            "path": "internal/xds/translator/testdata/in/xds-ir/jwt-allow-missing-or-failed.yaml",
+            "repo": "envoyproxy/gateway"
+          },
+          {
+            "path": "internal/xds/translator/testdata/out/xds-ir/jwt-allow-missing-or-failed.listeners.yaml",
+            "repo": "envoyproxy/gateway"
+          }
+        ]
+      },
+      "status": "references",
+      "org_counts": {},
+      "absence_control_count": null
+    },
+    {
+      "repo": "cilium/cilium",
+      "name": "Cilium",
+      "org": "cilium",
+      "counts": {
+        "fma_snake": 0,
+        "fma_camel": 0,
+        "amof_snake": 0,
+        "amof_camel": 0
+      },
+      "samples": {},
+      "status": "absent",
+      "org_counts": {
+        "fma_snake": 0,
+        "fma_camel": 0,
+        "amof_snake": 0,
+        "amof_camel": 0
+      },
+      "absence_control_count": 19
+    }
+  ],
+  "global_probes": [
+    {
+      "id": "cfg_fma_yaml",
+      "q": "failure_mode_allow language:YAML",
+      "note": "fail-open in YAML config",
+      "total_count": 928,
+      "sample": [
+        {
+          "path": "changelogs/1.35.0.yaml",
+          "repo": "envoyproxy/envoy"
+        },
+        {
+          "path": "changelogs/1.36.0.yaml",
+          "repo": "envoyproxy/envoy"
+        },
+        {
+          "path": "changelogs/1.30.0.yaml",
+          "repo": "envoyproxy/envoy"
+        },
+        {
+          "path": "changelogs/1.39.0.yaml",
+          "repo": "envoyproxy/envoy"
+        },
+        {
+          "path": "docs/root/configuration/http/http_filters/_include/ext-authz-http-filter.yaml",
+          "repo": "envoyproxy/envoy"
+        }
+      ]
+    },
+    {
+      "id": "cfg_fma_true",
+      "q": "\"failure_mode_allow: true\" language:YAML",
+      "note": "fail-open explicitly enabled",
+      "total_count": 136,
+      "sample": [
+        {
+          "path": "deploy/kubernetes/istio/envoyfilter.yaml",
+          "repo": "vllm-project/semantic-router"
+        },
+        {
+          "path": "bench/cpu-vs-gpu/envoy-bench.yaml",
+          "repo": "vllm-project/semantic-router"
+        },
+        {
+          "path": "deploy/local/envoy.yaml",
+          "repo": "vllm-project/semantic-router"
+        },
+        {
+          "path": "deploy/openshift/envoy-openshift.yaml",
+          "repo": "vllm-project/semantic-router"
+        },
+        {
+          "path": "deploy/kserve/configmap-envoy-config.yaml",
+          "repo": "vllm-project/semantic-router"
+        }
+      ]
+    },
+    {
+      "id": "cfg_amof_yaml",
+      "q": "allow_missing_or_failed language:YAML",
+      "note": "deferral in YAML config",
+      "total_count": 41,
+      "sample": [
+        {
+          "path": "changelogs/1.35.7.yaml",
+          "repo": "envoyproxy/envoy"
+        },
+        {
+          "path": "changelogs/1.33.13.yaml",
+          "repo": "envoyproxy/envoy"
+        },
+        {
+          "path": "changelogs/1.34.11.yaml",
+          "repo": "envoyproxy/envoy"
+        },
+        {
+          "path": "changelogs/1.36.3.yaml",
+          "repo": "envoyproxy/envoy"
+        },
+        {
+          "path": "changelogs/1.37.0.yaml",
+          "repo": "envoyproxy/envoy"
+        }
+      ]
+    },
+    {
+      "id": "cfg_amof_all",
+      "q": "allow_missing_or_failed",
+      "note": "deferral, any language",
+      "total_count": 488,
+      "sample": [
+        {
+          "path": "2025/CVE-2025-64527.md",
+          "repo": "trickest/cve"
+        },
+        {
+          "path": "agent/xds/jwt_authn.go",
+          "repo": "hashicorp/consul"
+        },
+        {
+          "path": "source/extensions/filters/http/jwt_authn/verifier.cc",
+          "repo": "envoyproxy/envoy"
+        },
+        {
+          "path": "docs/root/configuration/listeners/network_filters/reverse_tunnel_filter.rst",
+          "repo": "envoyproxy/envoy"
+        },
+        {
+          "path": "changelogs/1.35.7.yaml",
+          "repo": "envoyproxy/envoy"
+        }
+      ]
+    },
+    {
+      "id": "cfg_fma_all",
+      "q": "failure_mode_allow",
+      "note": "fail-open, any language",
+      "total_count": 2344,
+      "sample": [
+        {
+          "path": "2023/CVE-2023-27488.md",
+          "repo": "trickest/cve"
+        },
+        {
+          "path": "2024/CVE-2024-23324.md",
+          "repo": "trickest/cve"
+        },
+        {
+          "path": "pkg/api/getambassador.io/v2/crd_authservice.go",
+          "repo": "emissary-ingress/emissary"
+        },
+        {
+          "path": "pkg/api/getambassador.io/v3alpha1/crd_authservice.go",
+          "repo": "emissary-ingress/emissary"
+        },
+        {
+          "path": "envoy/config/filter/network/ext_authz/v2/ext_authz.proto",
+          "repo": "envoyproxy/data-plane-api"
+        }
+      ]
+    }
+  ]
+}

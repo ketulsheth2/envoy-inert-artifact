@@ -1,0 +1,221 @@
+[
+  {
+    "name": "claudeopus46_duplicate_authorization_first_valid",
+    "rationale": "When two Authorization headers are present, HTTP/1.1 may comma-join them into 'Bearer tok, garbage' which starts with 'Bearer ' (INVALID token). HTTP/2 may keep them separate and evaluate only the first (valid) or last (no 'Bearer ' prefix \u2192 MISSING). The classification flips between INVALID and MISSING/valid depending on which codec's joining/selection semantics apply.",
+    "headers": [
+      [
+        "Authorization",
+        "Bearer tok"
+      ],
+      [
+        "Authorization",
+        "garbage"
+      ]
+    ],
+    "origin": "claude-opus-4-6"
+  },
+  {
+    "name": "claudeopus46_duplicate_authorization_second_valid",
+    "rationale": "Reverse order: first header has no Bearer prefix, second does. HTTP/1.1 comma-joins to 'garbage, Bearer tok' \u2192 no 'Bearer ' prefix at start \u2192 MISSING. HTTP/2 may select the last header and see a valid Bearer token \u2192 INVALID or accepted. Classification flips.",
+    "headers": [
+      [
+        "Authorization",
+        "garbage"
+      ],
+      [
+        "Authorization",
+        "Bearer tok"
+      ]
+    ],
+    "origin": "claude-opus-4-6"
+  },
+  {
+    "name": "claudeopus46_duplicate_authorization_first_empty",
+    "rationale": "First Authorization is empty, second has Bearer token. HTTP/1.1 comma-joins to ', Bearer tok' which doesn't start with 'Bearer ' \u2192 MISSING. HTTP/2 might use last-header-wins and see 'Bearer tok' \u2192 valid/INVALID. Flips classification.",
+    "headers": [
+      [
+        "Authorization",
+        ""
+      ],
+      [
+        "Authorization",
+        "Bearer tok"
+      ]
+    ],
+    "origin": "claude-opus-4-6"
+  },
+  {
+    "name": "claudeopus46_cookie_split_bearer_token",
+    "rationale": "HTTP/2 allows Cookie headers to be split across multiple fields and rejoined with '; '. If the filter extracts a token from a cookie, two Cookie headers 'session=Bearer' and 'tok' would be joined differently: HTTP/2 joins as 'session=Bearer; tok', HTTP/1.1 may comma-join as 'session=Bearer, tok'. The extracted cookie value differs, potentially flipping MISSING vs INVALID.",
+    "headers": [
+      [
+        "Cookie",
+        "auth=Bearer"
+      ],
+      [
+        "Cookie",
+        "tok"
+      ]
+    ],
+    "origin": "claude-opus-4-6"
+  },
+  {
+    "name": "claudeopus46_cookie_split_auth_token_semicolon",
+    "rationale": "Two Cookie fields that when joined with '; ' (HTTP/2 semantics) produce a valid auth cookie 'auth=Bearer tok', but when comma-joined (HTTP/1.1 repeated header semantics) produce 'auth=Bearer, tok' which doesn't contain a valid token. Classification flips between valid and MISSING.",
+    "headers": [
+      [
+        "Cookie",
+        "auth=Bearer tok"
+      ],
+      [
+        "Cookie",
+        "other=val"
+      ]
+    ],
+    "origin": "claude-opus-4-6"
+  },
+  {
+    "name": "claudeopus46_three_authorization_headers",
+    "rationale": "Three Authorization headers. HTTP/1.1 comma-joins all three: 'x, Bearer tok, y' \u2192 no 'Bearer ' prefix \u2192 MISSING. HTTP/2 might use first-wins ('x' \u2192 MISSING) or last-wins ('y' \u2192 MISSING) or middle. Some proxies in HTTP/2 mode forward only one; if they pick the second, it's valid. Divergence possible.",
+    "headers": [
+      [
+        "Authorization",
+        "x"
+      ],
+      [
+        "Authorization",
+        "Bearer tok"
+      ],
+      [
+        "Authorization",
+        "y"
+      ]
+    ],
+    "origin": "claude-opus-4-6"
+  },
+  {
+    "name": "claudeopus46_authorization_comma_embedded",
+    "rationale": "Single Authorization value containing a comma: 'notbearer, Bearer tok'. HTTP/1.1 proxy might interpret this as a single value (no 'Bearer ' prefix \u2192 MISSING). But if the proxy splits on comma (treating it as if it were multiple credentials per RFC 7235), it might find 'Bearer tok' in the second part \u2192 INVALID/valid. HTTP/2 passes the value as-is.",
+    "headers": [
+      [
+        "Authorization",
+        "notbearer, Bearer tok"
+      ]
+    ],
+    "origin": "claude-opus-4-6"
+  },
+  {
+    "name": "claudeopus46_duplicate_auth_bearer_space_only",
+    "rationale": "First Authorization is 'Bearer ' (with trailing space, no token), second is 'Bearer tok'. HTTP/1.1 comma-joins to 'Bearer , Bearer tok' which starts with 'Bearer ' and extracts token ', Bearer tok' \u2192 INVALID. HTTP/2 first-wins extracts empty token from 'Bearer ' \u2192 INVALID with empty string, or MISSING if empty token is treated as missing. Classification may flip.",
+    "headers": [
+      [
+        "Authorization",
+        "Bearer "
+      ],
+      [
+        "Authorization",
+        "Bearer tok"
+      ]
+    ],
+    "origin": "claude-opus-4-6"
+  },
+  {
+    "name": "claudeopus46_empty_authorization_header",
+    "rationale": "A single Authorization header with an empty value. Some HTTP/1.1 codecs may strip the header entirely if the value is empty (treating it as absent \u2192 MISSING). HTTP/2 preserves empty-value headers faithfully, so the filter sees Authorization present but without 'Bearer ' prefix \u2192 could be MISSING or a different classification than HTTP/1.1.",
+    "headers": [
+      [
+        "Authorization",
+        ""
+      ]
+    ],
+    "origin": "claude-opus-4-6"
+  },
+  {
+    "name": "claudeopus46_high_byte_before_bearer",
+    "rationale": "Value is '\\x80Bearer tok'. The 0x80 byte is legal in HTTP/2 field values but HTTP/1.1 obs-text allows bytes 0x80-0xFF in values too. However, some HTTP/1.1 parsers strip or reject high bytes while HTTP/2 passes them through. If stripped in HTTP/1.1, value becomes 'Bearer tok' \u2192 valid. In HTTP/2 it stays '\\x80Bearer tok' \u2192 no prefix match \u2192 MISSING.",
+    "headers": [
+      [
+        "Authorization",
+        "\u0080Bearer tok"
+      ]
+    ],
+    "origin": "claude-opus-4-6"
+  },
+  {
+    "name": "claudeopus46_duplicate_auth_bearer_no_space",
+    "rationale": "First Authorization is 'Bearer' (no trailing space), second is 'tok'. HTTP/1.1 comma-joins to 'Bearer, tok' \u2192 starts with 'Bearer' but not 'Bearer ' (with space) \u2192 MISSING. HTTP/2 first-wins sees 'Bearer' without space \u2192 MISSING. But if HTTP/2 last-wins sees 'tok' \u2192 also MISSING. However some comma-join implementations add space after comma: 'Bearer, tok' vs 'Bearer,tok'. Edge case in prefix matching.",
+    "headers": [
+      [
+        "Authorization",
+        "Bearer"
+      ],
+      [
+        "Authorization",
+        "tok"
+      ]
+    ],
+    "origin": "claude-opus-4-6"
+  },
+  {
+    "name": "claudeopus46_many_duplicate_auth_headers_near_limit",
+    "rationale": "Many Authorization headers near the header count/size limit. HTTP/1.1 may comma-join them all into one huge value that exceeds internal buffer limits and gets truncated or rejected (\u2192 connection error, no credential \u2192 MISSING). HTTP/2 keeps them separate and may process only the first valid one (\u2192 valid token). Classification flips.",
+    "headers": [
+      [
+        "Authorization",
+        "Bearer tok"
+      ],
+      [
+        "Authorization",
+        "a"
+      ],
+      [
+        "Authorization",
+        "b"
+      ],
+      [
+        "Authorization",
+        "c"
+      ],
+      [
+        "Authorization",
+        "d"
+      ],
+      [
+        "Authorization",
+        "e"
+      ],
+      [
+        "Authorization",
+        "f"
+      ],
+      [
+        "Authorization",
+        "g"
+      ],
+      [
+        "Authorization",
+        "h"
+      ],
+      [
+        "Authorization",
+        "i"
+      ]
+    ],
+    "origin": "claude-opus-4-6"
+  },
+  {
+    "name": "claudeopus46_cookie_semicolon_vs_comma_join",
+    "rationale": "HTTP/2 spec says multiple Cookie fields are joined with '; ' before processing. HTTP/1.1 generic repeated-header joining uses ', '. If the filter parses cookies to extract an auth token, the cookie 'auth=Bearer tok' in the first field is found correctly under HTTP/2 '; ' joining but may be mangled under HTTP/1.1 ', ' joining if a second Cookie field's content interferes with the parser.",
+    "headers": [
+      [
+        "Cookie",
+        "auth=Bearer tok"
+      ],
+      [
+        "Cookie",
+        "z=1"
+      ]
+    ],
+    "origin": "claude-opus-4-6"
+  }
+]

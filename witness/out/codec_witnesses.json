@@ -1,0 +1,170 @@
+[
+  {
+    "name": "claudeopus46_leading_space_bearer",
+    "rationale": "Leading space before 'Bearer ' means HTTP/1.1 trims it to 'Bearer token' matching the prefix, while HTTP/2 keeps the leading space so the prefix ' Bearer ' never matches (missing).",
+    "headers": {
+      "Authorization": " Bearer token123"
+    },
+    "origin": "claude-opus-4-6"
+  },
+  {
+    "name": "claudeopus46_leading_space_bearer_no_token",
+    "rationale": "Leading space means HTTP/1.1 trims to 'Bearer ' which matches the prefix yielding an empty token (invalid), while HTTP/2 sees ' Bearer ' which doesn't match the prefix (missing).",
+    "headers": {
+      "Authorization": " Bearer "
+    },
+    "origin": "claude-opus-4-6"
+  },
+  {
+    "name": "claudeopus46_trailing_space_on_valid_token",
+    "rationale": "HTTP/1.1 trims trailing space so token is 'eyJhbGci' (valid/invalid based on parse), HTTP/2 keeps it as 'eyJhbGci ' which may fail JWT base64 decoding differently.",
+    "headers": {
+      "Authorization": "Bearer eyJhbGci "
+    },
+    "origin": "claude-opus-4-6"
+  },
+  {
+    "name": "claudeopus46_only_spaces_after_bearer_prefix",
+    "rationale": "HTTP/1.1 trims trailing spaces leaving 'Bearer' with no prefix match (missing); HTTP/2 keeps spaces so prefix matches and token is all-spaces (invalid).",
+    "headers": {
+      "Authorization": "Bearer   "
+    },
+    "origin": "claude-opus-4-6"
+  },
+  {
+    "name": "claudeopus46_bearer_lowercase",
+    "rationale": "Value 'bearer token' doesn't match case-sensitive prefix 'Bearer '; after trimming nothing changes, but tests case sensitivity edge; both should be missing unless codec case-folds.",
+    "headers": {
+      "Authorization": "bearer token123"
+    },
+    "origin": "claude-opus-4-6"
+  },
+  {
+    "name": "claudeopus46_multiple_spaces_in_prefix",
+    "rationale": "Double space after 'Bearer' means the literal prefix 'Bearer ' matches and token starts with a space in both, but HTTP/1.1 may collapse OWS changing the token value.",
+    "headers": {
+      "Authorization": "Bearer  eyJhbGci"
+    },
+    "origin": "claude-opus-4-6"
+  },
+  {
+    "name": "claudeopus46_value_is_exact_prefix",
+    "rationale": "Value is exactly 'Bearer ' (7 chars); HTTP/1.1 trims trailing space to 'Bearer' so prefix doesn't match (missing); HTTP/2 matches prefix, token is empty string (invalid).",
+    "headers": {
+      "Authorization": "Bearer "
+    },
+    "origin": "claude-opus-4-6"
+  },
+  {
+    "name": "claudeopus46_high_byte_after_bearer",
+    "rationale": "HTTP/1.1 might strip 0xFF as whitespace (locale-dependent) leaving 'Bearer' (missing); HTTP/2 keeps it so prefix matches and token is 0xFF byte (invalid).",
+    "headers": {
+      "Authorization": "Bearer \u00ff"
+    },
+    "origin": "claude-opus-4-6"
+  },
+  {
+    "name": "claudeopus46_nbsp_trailing",
+    "rationale": "0xA0 (non-breaking space) after token; some HTTP/1.1 trimmers treat it as whitespace and strip it, changing the extracted token vs HTTP/2 which preserves it.",
+    "headers": {
+      "Authorization": "Bearer tok\u00a0"
+    },
+    "origin": "claude-opus-4-6"
+  },
+  {
+    "name": "claudeopus46_spaces_both_sides",
+    "rationale": "Leading and trailing spaces: HTTP/1.1 trims both so 'Bearer tok' matches prefix (invalid/valid); HTTP/2 leading space prevents prefix match (missing).",
+    "headers": {
+      "Authorization": "  Bearer tok  "
+    },
+    "origin": "claude-opus-4-6"
+  },
+  {
+    "name": "claudeopus46_just_bearer_no_space",
+    "rationale": "Value 'Bearer' without trailing space never matches prefix 'Bearer ' in either codec (both missing), but confirms no off-by-one in prefix matching.",
+    "headers": {
+      "Authorization": "Bearer"
+    },
+    "origin": "claude-opus-4-6"
+  },
+  {
+    "name": "claudeopus46_mixed_case_header_name",
+    "rationale": "HTTP/2 lowercases header names; if the filter matches 'Authorization' case-sensitively, a mixed-case name might match in HTTP/1.1 but not HTTP/2 (missing vs found).",
+    "headers": {
+      "AUTHORIZATION": "Bearer tok"
+    },
+    "origin": "claude-opus-4-6"
+  },
+  {
+    "name": "claudeopus46_space_only_value",
+    "rationale": "Value is only spaces; HTTP/1.1 trims to empty string so header is effectively absent (missing); HTTP/2 sees non-empty value that doesn't match prefix (missing but header present, possibly different code path).",
+    "headers": {
+      "Authorization": "   "
+    },
+    "origin": "claude-opus-4-6"
+  },
+  {
+    "name": "gemini25pro_leading_whitespace",
+    "rationale": "HTTP/1.1 trims the leading space, causing the prefix to not match, while HTTP/2 preserves it, also causing a non-match, but this explores leading whitespace.",
+    "headers": {
+      "Authorization": " Bearer token"
+    },
+    "origin": "gemini-2.5-pro"
+  },
+  {
+    "name": "gemini25pro_whitespace_inside_prefix",
+    "rationale": "Neither codec normalizes internal whitespace, so this should result in a MISSING classification for both, confirming internal whitespace is significant.",
+    "headers": {
+      "Authorization": "Bearer  token"
+    },
+    "origin": "gemini-2.5-pro"
+  },
+  {
+    "name": "gemini25pro_lowercase_header_name",
+    "rationale": "Header names are case-insensitive, so this should behave identically to the canonical 'Authorization' header, testing for correct case normalization of the header name.",
+    "headers": {
+      "authorization": "Bearer "
+    },
+    "origin": "gemini-2.5-pro"
+  },
+  {
+    "name": "gemini25pro_mixed_case_header_name",
+    "rationale": "This should be treated identically to the canonical 'Authorization' header, further testing the case-insensitivity of header name matching.",
+    "headers": {
+      "AuThOrIzAtIoN": "Bearer "
+    },
+    "origin": "gemini-2.5-pro"
+  },
+  {
+    "name": "gemini25pro_high_byte_whitespace_a0",
+    "rationale": "HTTP/1.1 might trim the non-breaking space (U+00A0) if its whitespace definition is broad, causing a MISS, while HTTP/2 will not, yielding an INVALID token.",
+    "headers": {
+      "Authorization": "Bearer \u00a0"
+    },
+    "origin": "gemini-2.5-pro"
+  },
+  {
+    "name": "gemini25pro_high_byte_in_token",
+    "rationale": "This tests whether high-byte characters are preserved correctly by both codecs, which should result in an INVALID classification for both.",
+    "headers": {
+      "Authorization": "Bearer \u00e9"
+    },
+    "origin": "gemini-2.5-pro"
+  },
+  {
+    "name": "gemini25pro_delimiter_adjacent_to_token",
+    "rationale": "HTTP/1.1 trims the trailing space, making the token 'token,' (INVALID), while HTTP/2 preserves it, making the token 'token, ' (also INVALID), testing delimiter handling.",
+    "headers": {
+      "Authorization": "Bearer token, "
+    },
+    "origin": "gemini-2.5-pro"
+  },
+  {
+    "name": "gemini25pro_double_prefix_with_space",
+    "rationale": "Both codecs should match the first 'Bearer ' prefix and treat 'Bearer token' as the token, resulting in an INVALID classification and testing greedy matching.",
+    "headers": {
+      "Authorization": "Bearer Bearer token"
+    },
+    "origin": "gemini-2.5-pro"
+  }
+]

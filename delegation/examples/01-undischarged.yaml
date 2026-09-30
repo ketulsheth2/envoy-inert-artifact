@@ -1,0 +1,36 @@
+# The shape Envoy Gateway emits for a SecurityPolicy with failOpen, reduced to its bones.
+# jwt_authn accepts a request with no token, on the premise that a later filter decides. The only
+# later filter is the router, which forwards. Nobody decides.
+- name: listener-1
+  defaultFilterChain:
+    filters:
+    - name: envoy.filters.network.http_connection_manager
+      typedConfig:
+        '@type': type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+        statPrefix: demo
+        routeConfig:
+          name: demo-routes
+          virtualHosts:
+          - name: all
+            domains: ['*']
+            routes:
+            - name: api
+              match: {prefix: /}
+              route: {cluster: backend}
+        httpFilters:
+        - name: envoy.filters.http.jwt_authn
+          typedConfig:
+            '@type': type.googleapis.com/envoy.extensions.filters.http.jwt_authn.v3.JwtAuthentication
+            providers:
+              example:
+                issuer: https://issuer.example
+                payloadInMetadata: jwt_payload      # writes what it learned, under this label
+            requirementMap:
+              example-or-missing:
+                requiresAny:
+                  requirements:
+                  - providerName: example
+                  - allowMissingOrFailed: {}        # ...or nothing at all is acceptable
+        - name: envoy.filters.http.router
+          typedConfig:
+            '@type': type.googleapis.com/envoy.extensions.filters.http.router.v3.Router

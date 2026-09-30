@@ -1,0 +1,42 @@
+claudeopus46_leading_space_bearer	Authorization	 Bearer token123
+
+claudeopus46_leading_space_bearer_no_token	Authorization	 Bearer 
+
+claudeopus46_trailing_space_on_valid_token	Authorization	Bearer eyJhbGci 
+
+claudeopus46_only_spaces_after_bearer_prefix	Authorization	Bearer   
+
+claudeopus46_bearer_lowercase	Authorization	bearer token123
+
+claudeopus46_multiple_spaces_in_prefix	Authorization	Bearer  eyJhbGci
+
+claudeopus46_value_is_exact_prefix	Authorization	Bearer 
+
+claudeopus46_high_byte_after_bearer	Authorization	Bearer ÿ
+
+claudeopus46_nbsp_trailing	Authorization	Bearer tok 
+
+claudeopus46_spaces_both_sides	Authorization	  Bearer tok  
+
+claudeopus46_just_bearer_no_space	Authorization	Bearer
+
+claudeopus46_mixed_case_header_name	AUTHORIZATION	Bearer tok
+
+claudeopus46_space_only_value	Authorization	   
+
+gemini25pro_leading_whitespace	Authorization	 Bearer token
+
+gemini25pro_whitespace_inside_prefix	Authorization	Bearer  token
+
+gemini25pro_lowercase_header_name	authorization	Bearer 
+
+gemini25pro_mixed_case_header_name	AuThOrIzAtIoN	Bearer 
+
+gemini25pro_high_byte_whitespace_a0	Authorization	Bearer  
+
+gemini25pro_high_byte_in_token	Authorization	Bearer é
+
+gemini25pro_delimiter_adjacent_to_token	Authorization	Bearer token, 
+
+gemini25pro_double_prefix_with_space	Authorization	Bearer Bearer token
+

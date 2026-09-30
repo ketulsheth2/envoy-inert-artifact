@@ -1,0 +1,48 @@
+# Looks exactly like 02 to any check that matches on filter names. The RBAC filter reads the right
+# label and evaluates the right policy -- and `action: LOG` records the outcome and admits the request
+# regardless. A camera, not a guard.
+- name: listener-1
+  defaultFilterChain:
+    filters:
+    - name: envoy.filters.network.http_connection_manager
+      typedConfig:
+        '@type': type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+        statPrefix: demo
+        routeConfig:
+          name: demo-routes
+          virtualHosts:
+          - name: all
+            domains: ['*']
+            routes:
+            - name: api
+              match: {prefix: /}
+              route: {cluster: backend}
+        httpFilters:
+        - name: envoy.filters.http.jwt_authn
+          typedConfig:
+            '@type': type.googleapis.com/envoy.extensions.filters.http.jwt_authn.v3.JwtAuthentication
+            providers:
+              example:
+                issuer: https://issuer.example
+                payloadInMetadata: jwt_payload
+            requirementMap:
+              example-or-missing:
+                requiresAny:
+                  requirements:
+                  - providerName: example
+                  - allowMissingOrFailed: {}
+        - name: envoy.filters.http.rbac
+          typedConfig:
+            '@type': type.googleapis.com/envoy.extensions.filters.http.rbac.v3.RBAC
+            rules:
+              action: LOG                            # can reject: NO
+              policies:
+                require-an-identity:
+                  permissions: [{any: true}]
+                  principals:
+                  - metadata:
+                      filter: envoy.filters.http.jwt_authn
+                      path: [{key: jwt_payload}, {key: iss}]
+        - name: envoy.filters.http.router
+          typedConfig:
+            '@type': type.googleapis.com/envoy.extensions.filters.http.router.v3.Router

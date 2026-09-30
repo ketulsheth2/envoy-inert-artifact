@@ -1,0 +1,45 @@
+# An RBAC filter that genuinely rejects requests -- but on the client's IP range, not on anything
+# jwt_authn wrote. It enforces something. It does not enforce the deferred authentication decision.
+- name: listener-1
+  defaultFilterChain:
+    filters:
+    - name: envoy.filters.network.http_connection_manager
+      typedConfig:
+        '@type': type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+        statPrefix: demo
+        routeConfig:
+          name: demo-routes
+          virtualHosts:
+          - name: all
+            domains: ['*']
+            routes:
+            - name: api
+              match: {prefix: /}
+              route: {cluster: backend}
+        httpFilters:
+        - name: envoy.filters.http.jwt_authn
+          typedConfig:
+            '@type': type.googleapis.com/envoy.extensions.filters.http.jwt_authn.v3.JwtAuthentication
+            providers:
+              example:
+                issuer: https://issuer.example
+                payloadInMetadata: jwt_payload
+            requirementMap:
+              example-or-missing:
+                requiresAny:
+                  requirements:
+                  - providerName: example
+                  - allowMissingOrFailed: {}
+        - name: envoy.filters.http.rbac
+          typedConfig:
+            '@type': type.googleapis.com/envoy.extensions.filters.http.rbac.v3.RBAC
+            rules:
+              action: ALLOW                          # can reject: yes
+              policies:
+                internal-networks-only:
+                  permissions: [{any: true}]
+                  principals:
+                  - remoteIp: {addressPrefix: 10.0.0.0, prefixLen: 8}   # reads the label: no
+        - name: envoy.filters.http.router
+          typedConfig:
+            '@type': type.googleapis.com/envoy.extensions.filters.http.router.v3.Router

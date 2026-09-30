@@ -1,0 +1,99 @@
+[
+  {
+    "name": "claudeopus46_repeated_auth_join_order",
+    "rationale": "HTTP/1.1 joins repeated headers with comma-space. If the proxy sees two Authorization headers, the first without Bearer prefix and the second with it, HTTP/1.1 joining produces 'garbage, Bearer TOKEN' which does not start with 'Bearer ' so is INVALID. HTTP/2 may select the first or last occurrence rather than joining, and if it selects the last, it sees 'Bearer TOKEN' which is valid \u2014 flipping from INVALID to MISSING-avoidance.",
+    "headers": {
+      "Authorization": "notbearer",
+      "Authorization_2": "Bearer valid_token"
+    },
+    "origin": "claude-opus-4-6"
+  },
+  {
+    "name": "claudeopus46_repeated_auth_bearer_first",
+    "rationale": "Two Authorization headers: first has 'Bearer tok', second has 'garbage'. HTTP/1.1 joins to 'Bearer tok, garbage' which starts with 'Bearer ' so token is extracted (INVALID or valid). HTTP/2 picking last value sees 'garbage' \u2014 no Bearer prefix \u2014 classified as MISSING. Flips INVALID to MISSING.",
+    "headers": {
+      "Authorization": "Bearer tok",
+      "Authorization__dup": "garbage"
+    },
+    "origin": "claude-opus-4-6"
+  },
+  {
+    "name": "claudeopus46_empty_then_bearer_auth",
+    "rationale": "First Authorization is empty string, second is 'Bearer tok'. HTTP/1.1 joins to ', Bearer tok' \u2014 no Bearer prefix \u2014 MISSING/INVALID. HTTP/2 last-wins sees 'Bearer tok' \u2014 valid token extracted.",
+    "headers": {
+      "Authorization": "",
+      "Authorization__dup": "Bearer tok"
+    },
+    "origin": "claude-opus-4-6"
+  },
+  {
+    "name": "claudeopus46_bearer_then_empty_auth",
+    "rationale": "First Authorization is 'Bearer tok', second is empty. HTTP/1.1 joins to 'Bearer tok, ' which starts with Bearer \u2014 extracts 'tok, ' as token (INVALID). HTTP/2 last-wins sees empty value \u2014 MISSING.",
+    "headers": {
+      "Authorization": "Bearer tok",
+      "Authorization__dup": ""
+    },
+    "origin": "claude-opus-4-6"
+  },
+  {
+    "name": "claudeopus46_cookie_split_bearer_token",
+    "rationale": "HTTP/2 allows Cookie header to be split across multiple fields joined with '; '. If the filter extracts a token from a cookie named 'auth', two Cookie headers 'auth=Bearer ' and 'xyz' join differently: HTTP/2 joins as 'auth=Bearer ; xyz' (token='Bearer ') vs HTTP/1.1 joining with ', ' as 'auth=Bearer , xyz' (token='Bearer , xyz'). Different extracted values may flip valid/invalid.",
+    "headers": {
+      "Cookie": "auth=Bearer validtoken",
+      "Cookie__dup": "session=abc"
+    },
+    "origin": "claude-opus-4-6"
+  },
+  {
+    "name": "claudeopus46_cookie_split_across_value",
+    "rationale": "Split a cookie value across two Cookie headers exploiting HTTP/2 '; ' join vs HTTP/1.1 ', ' join. 'auth=Be' and 'arer tok' in HTTP/2 become 'auth=Be; arer tok' \u2014 no valid auth cookie. In HTTP/1.1 'auth=Be, arer tok' \u2014 also no valid cookie. But 'auth=Bearer tok' split as two cookies may parse differently.",
+    "headers": {
+      "Cookie": "auth=Bearer tok",
+      "Cookie__dup": "auth=other"
+    },
+    "origin": "claude-opus-4-6"
+  },
+  {
+    "name": "claudeopus46_percent_encoded_bearer_prefix",
+    "rationale": "If the filter normalizes percent-encoding in one protocol path but not the other, 'Bearer%20tok' might decode to 'Bearer tok' in one but stay literal in the other. In the Authorization header value directly.",
+    "headers": {
+      "Authorization": "Bearer%20valid_token"
+    },
+    "origin": "claude-opus-4-6"
+  },
+  {
+    "name": "claudeopus46_high_byte_in_bearer_prefix",
+    "rationale": "Using 0xC2 0xA0 (UTF-8 NBSP) instead of ASCII space: 'Bearer\\u00a0tok'. HTTP/1.1 and HTTP/2 both pass it through, but some proxies normalize unicode spaces to ASCII in one protocol mode. The prefix match for 'Bearer ' (ASCII 0x20) fails, so MISSING. If one codec normalizes NBSP to SP, it becomes 'Bearer tok' \u2014 valid.",
+    "headers": {
+      "Authorization": "Bearer\u00a0valid_token"
+    },
+    "origin": "claude-opus-4-6"
+  },
+  {
+    "name": "claudeopus46_multiple_auth_three_values",
+    "rationale": "Three Authorization headers. HTTP/1.1 joins all with ', '. HTTP/2 might use first or last. If middle one is 'Bearer tok', HTTP/1.1 sees 'x, Bearer tok, y' (no prefix match=INVALID/MISSING), HTTP/2 picking middle or last changes outcome.",
+    "headers": {
+      "Authorization": "x",
+      "Authorization__dup2": "Bearer valid_token",
+      "Authorization__dup3": "y"
+    },
+    "origin": "claude-opus-4-6"
+  },
+  {
+    "name": "claudeopus46_auth_value_exactly_bearer_space",
+    "rationale": "Authorization value is exactly 'Bearer ' with nothing after. One codec may treat this as MISSING (no token) while another treats it as INVALID (prefix matched but empty token). Two headers: 'Bearer ' and a second empty one. HTTP/1.1 joins to 'Bearer , ' \u2014 prefix matches, token=', ' (INVALID). HTTP/2 last-wins sees '' \u2014 MISSING.",
+    "headers": {
+      "Authorization": "Bearer ",
+      "Authorization__dup": ""
+    },
+    "origin": "claude-opus-4-6"
+  },
+  {
+    "name": "gemini25pro_invalid_byte_in_value",
+    "rationale": "The byte 0x7F (DELETE) is a control character, but not a C0 control character. Some strict HTTP/1.1 parsers may reject a header value containing it, causing the entire header to be dropped. In this case, the credential becomes MISSING. An HTTP/2 parser, which has a more permissive definition of valid characters (any octet), would accept the value. It would then see a value that does not start with 'Bearer ', classifying it as INVALID. This flips the outcome from admitted (missing) to rejected (invalid).",
+    "headers": {
+      "Authorization": "Invalid\u007fToken"
+    },
+    "origin": "gemini-2.5-pro"
+  }
+]

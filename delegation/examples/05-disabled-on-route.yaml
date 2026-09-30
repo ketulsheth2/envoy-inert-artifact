@@ -1,0 +1,55 @@
+# Identical to 02 at the listener, so anyone auditing the filter list sees a correct configuration.
+# One route switches the RBAC filter off. On that route the deferral is unanswered, and nothing in the
+# filter list says so. This is why the check has to be per route rather than per listener.
+- name: listener-1
+  defaultFilterChain:
+    filters:
+    - name: envoy.filters.network.http_connection_manager
+      typedConfig:
+        '@type': type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+        statPrefix: demo
+        routeConfig:
+          name: demo-routes
+          virtualHosts:
+          - name: all
+            domains: ['*']
+            routes:
+            - name: api
+              match: {prefix: /api}
+              route: {cluster: backend}
+            - name: health
+              match: {prefix: /health}
+              route: {cluster: backend}
+              typedPerFilterConfig:
+                envoy.filters.http.rbac:
+                  '@type': type.googleapis.com/envoy.config.route.v3.FilterConfig
+                  disabled: true                     # the guard is off for this route only
+        httpFilters:
+        - name: envoy.filters.http.jwt_authn
+          typedConfig:
+            '@type': type.googleapis.com/envoy.extensions.filters.http.jwt_authn.v3.JwtAuthentication
+            providers:
+              example:
+                issuer: https://issuer.example
+                payloadInMetadata: jwt_payload
+            requirementMap:
+              example-or-missing:
+                requiresAny:
+                  requirements:
+                  - providerName: example
+                  - allowMissingOrFailed: {}
+        - name: envoy.filters.http.rbac
+          typedConfig:
+            '@type': type.googleapis.com/envoy.extensions.filters.http.rbac.v3.RBAC
+            rules:
+              action: ALLOW
+              policies:
+                require-an-identity:
+                  permissions: [{any: true}]
+                  principals:
+                  - metadata:
+                      filter: envoy.filters.http.jwt_authn
+                      path: [{key: jwt_payload}, {key: iss}]
+        - name: envoy.filters.http.router
+          typedConfig:
+            '@type': type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
