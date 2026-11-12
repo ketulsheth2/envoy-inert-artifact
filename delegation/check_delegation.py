@@ -588,6 +588,19 @@ def render(chains: list[Chain], parse_ns: int, files: int, parsed: int,
         o.append(f"| Routes checked | {len(times)} |")
         o.append(f"| Median per route | {statistics.median(times)/1000:.1f} \u00b5s |")
         o.append(f"| Mean per route | {statistics.fmean(times)/1000:.1f} \u00b5s |")
+        _st = sorted(times)
+        def _pct(p: float) -> float:
+            if len(_st) == 1:
+                return float(_st[0])
+            k = (len(_st) - 1) * p
+            lo, hi = int(k), min(int(k) + 1, len(_st) - 1)
+            return _st[lo] + (_st[hi] - _st[lo]) * (k - lo)
+        # Percentiles are withheld below 20 routes: with n this small a "p95" is an
+        # interpolation between the two slowest samples and reports nothing the max does
+        # not already report, more honestly.
+        if len(times) >= 20:
+            o.append(f"| p95 per route | {_pct(0.95)/1000:.1f} \u00b5s |")
+            o.append(f"| p99 per route | {_pct(0.99)/1000:.1f} \u00b5s |")
         o.append(f"| Slowest route | {max(times)/1000:.1f} \u00b5s |")
         o.append(f"| All routes, total | {sum(times)/1e6:.3f} ms |")
         o.append(f"| Parsing, {parsed} files | {parse_ns/1e6:.0f} ms |")
@@ -785,7 +798,17 @@ def main() -> int:
             print(f"  {k:<24} {n}")
     times = [r.check_ns for c in chains for r in c.routes if r.check_ns]
     if times:
-        print(f"  {len(times)} routes checked, median {statistics.median(times)/1000:.1f} us")
+        _s = sorted(times)
+        def _q(p: float) -> float:
+            if len(_s) == 1:
+                return float(_s[0])
+            k = (len(_s) - 1) * p
+            lo, hi = int(k), min(int(k) + 1, len(_s) - 1)
+            return _s[lo] + (_s[hi] - _s[lo]) * (k - lo)
+        tail = (f", p95 {_q(0.95)/1000:.1f} us, p99 {_q(0.99)/1000:.1f} us"
+                if len(times) >= 20 else "")
+        print(f"  {len(times)} routes checked, median {statistics.median(times)/1000:.1f} us"
+              f"{tail}, max {max(times)/1000:.1f} us")
     print(f"wrote {out_dir/'delegation.md'}")
     return 0
 

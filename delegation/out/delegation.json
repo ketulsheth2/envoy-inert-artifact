@@ -529,7 +529,7 @@
           "notes": [
             "single-filter fixture; absence of a discharger is vacuous"
           ],
-          "check_ns": 54291,
+          "check_ns": 81791,
           "obligation": {
             "filter_name": "envoy.filters.http.jwt_authn",
             "field": "allow_missing_or_failed",
@@ -557,7 +557,7 @@
           "notes": [
             "single-filter fixture; absence of a discharger is vacuous"
           ],
-          "check_ns": 11666,
+          "check_ns": 13667,
           "obligation": {
             "filter_name": "envoy.filters.http.jwt_authn",
             "field": "allow_missing_or_failed",
@@ -585,7 +585,7 @@
           "notes": [
             "single-filter fixture; absence of a discharger is vacuous"
           ],
-          "check_ns": 7459,
+          "check_ns": 8834,
           "obligation": {
             "filter_name": "envoy.filters.http.jwt_authn",
             "field": "allow_missing_or_failed",
@@ -613,7 +613,7 @@
           "notes": [
             "single-filter fixture; absence of a discharger is vacuous"
           ],
-          "check_ns": 5917,
+          "check_ns": 4833,
           "obligation": {
             "filter_name": "envoy.filters.http.jwt_authn",
             "field": "allow_missing_or_failed",
@@ -641,7 +641,7 @@
           "notes": [
             "single-filter fixture; absence of a discharger is vacuous"
           ],
-          "check_ns": 4666,
+          "check_ns": 4750,
           "obligation": {
             "filter_name": "envoy.filters.http.jwt_authn",
             "field": "allow_missing_or_failed",
@@ -670,7 +670,7 @@
           "notes": [
             "no filter after the deferring one can deny"
           ],
-          "check_ns": 10708,
+          "check_ns": 18042,
           "obligation": {
             "filter_name": "envoy.filters.http.jwt_authn",
             "field": "allow_missing_or_failed",
@@ -685,7 +685,7 @@
           "notes": [
             "no filter after the deferring one can deny"
           ],
-          "check_ns": 7750,
+          "check_ns": 10166,
           "obligation": {
             "filter_name": "envoy.filters.http.jwt_authn",
             "field": "allow_missing_or_failed",
@@ -714,7 +714,7 @@
           "notes": [
             "no filter after the deferring one can deny"
           ],
-          "check_ns": 6500,
+          "check_ns": 7833,
           "obligation": {
             "filter_name": "envoy.filters.http.jwt_authn",
             "field": "allow_missing",
@@ -729,7 +729,7 @@
           "notes": [
             "no filter after the deferring one can deny"
           ],
-          "check_ns": 5917,
+          "check_ns": 6666,
           "obligation": {
             "filter_name": "envoy.filters.http.jwt_authn",
             "field": "allow_missing",
@@ -758,7 +758,7 @@
           "notes": [
             "no filter after the deferring one can deny"
           ],
-          "check_ns": 5625,
+          "check_ns": 6916,
           "obligation": {
             "filter_name": "envoy.filters.http.jwt_authn",
             "field": "allow_missing",

@@ -32,6 +32,7 @@ import (
 	envoy_jwt "github.com/envoyproxy/go-control-plane/envoy/extensions/filters/http/jwt_authn/v3"
 	rbachttp "github.com/envoyproxy/go-control-plane/envoy/extensions/filters/http/rbac/v3"
 	hcm "github.com/envoyproxy/go-control-plane/envoy/extensions/filters/network/http_connection_manager/v3"
+	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/encoding/prototext"
 
 	"istio.io/istio/pilot/pkg/model"
@@ -123,7 +124,12 @@ func (c chainFinding) verdict() string {
 // scan generates listeners for an inbound sidecar proxy and returns a verdict per HTTP chain that
 // contains a jwt_authn or rbac filter. Only whole chains are considered, which is the point: a
 // per-file scan cannot distinguish "no discharger here" from "this artefact holds one filter".
-func scan(t *testing.T, configYAML string) []chainFinding {
+//
+// It also returns the generated listeners as protojson. The booleans above are this probe's own
+// reading of the config; the protojson is the config itself, so the independent admission-time
+// checker can be run over the same bytes rather than over this file's summary of them. Without
+// that, the checker's positive path is exercised only by synthetic chains.
+func scan(t *testing.T, configYAML string) ([]chainFinding, []json.RawMessage) {
 	t.Helper()
 
 	s := core.NewConfigGenTest(t, core.TestOptions{
@@ -146,7 +152,15 @@ func scan(t *testing.T, configYAML string) []chainFinding {
 	})
 
 	var out []chainFinding
+	var raw []json.RawMessage
 	for _, l := range s.Listeners(proxy) {
+		// Dump the listener verbatim before interpreting it, so the checker sees the generator's
+		// output and not a re-serialisation of this probe's model of it.
+		if b, err := protojson.Marshal(l); err == nil {
+			raw = append(raw, json.RawMessage(b))
+		} else {
+			t.Errorf("could not marshal listener %s to protojson: %v", l.GetName(), err)
+		}
 		for _, fc := range l.GetFilterChains() {
 			for _, f := range fc.GetFilters() {
 				if f.GetName() != "envoy.filters.network.http_connection_manager" {
@@ -198,7 +212,7 @@ func scan(t *testing.T, configYAML string) []chainFinding {
 		}
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Listener < out[j].Listener })
-	return out
+	return out, raw
 }
 
 func report(t *testing.T, name string, findings []chainFinding) {
@@ -216,9 +230,9 @@ func report(t *testing.T, name string, findings []chainFinding) {
 
 // A: the default. This is the scenario the paper's claim is about.
 func TestA_RequestAuthenticationAlone(t *testing.T) {
-	findings := scan(t, requestAuthOnly)
+	findings, raw := scan(t, requestAuthOnly)
 	report(t, "A default", findings)
-	emit("A_request_auth_only", findings)
+	emit("A_request_auth_only", findings, raw)
 
 	if len(findings) == 0 {
 		t.Fatal("no jwt_authn chain generated; the probe measured nothing")
@@ -238,9 +252,9 @@ func TestA_RequestAuthenticationAlone(t *testing.T) {
 
 // B: negative control. If REQUIRED also produced a deferral, A would be measuring the harness.
 func TestB_PresenceRequired(t *testing.T) {
-	findings := scan(t, requestAuthRequired)
+	findings, raw := scan(t, requestAuthRequired)
 	report(t, "B required", findings)
-	emit("B_presence_required", findings)
+	emit("B_presence_required", findings, raw)
 
 	sawJWT := false
 	for _, f := range findings {
@@ -260,9 +274,9 @@ func TestB_PresenceRequired(t *testing.T) {
 // C: the instrument check that matters. Following Istio's documented advice must come out
 // DISCHARGED, or the scanner is blind to dischargers and A proves nothing.
 func TestC_RequestAuthenticationPlusAuthorizationPolicy(t *testing.T) {
-	findings := scan(t, requestAuthOnly+"\n---\n"+authzPolicy)
+	findings, raw := scan(t, requestAuthOnly+"\n---\n"+authzPolicy)
 	report(t, "C paired", findings)
-	emit("C_paired", findings)
+	emit("C_paired", findings, raw)
 
 	if len(findings) == 0 {
 		t.Fatal("C: nothing generated")
@@ -282,13 +296,15 @@ func TestC_RequestAuthenticationPlusAuthorizationPolicy(t *testing.T) {
 
 // D: discharger alone, no deferral.
 func TestD_AuthorizationPolicyAlone(t *testing.T) {
-	findings := scan(t, authzPolicy)
+	findings, raw := scan(t, authzPolicy)
 	report(t, "D authz only", findings)
-	emit("D_authz_only", findings)
+	emit("D_authz_only", findings, raw)
 }
 
 // emit writes machine-readable results so the paper's numbers regenerate rather than being copied.
-func emit(name string, findings []chainFinding) {
+// Two artefacts per scenario: the summary verdicts, and the generated listeners as protojson for
+// the independent checker to consume.
+func emit(name string, findings []chainFinding, raw []json.RawMessage) {
 	dir := os.Getenv("INERT_OUT")
 	if dir == "" {
 		return
@@ -299,4 +315,12 @@ func emit(name string, findings []chainFinding) {
 		return
 	}
 	_ = os.WriteFile(fmt.Sprintf("%s/istio_%s.json", dir, name), b, 0o644)
+
+	// The generated listeners, as the control plane produced them. Written as a JSON array so the
+	// checker's listener-list dispatch picks it up with no special casing.
+	if len(raw) > 0 {
+		if rb, err := json.MarshalIndent(raw, "", "  "); err == nil {
+			_ = os.WriteFile(fmt.Sprintf("%s/xds_%s.json", dir, name), rb, 0o644)
+		}
+	}
 }

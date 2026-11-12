@@ -51,11 +51,13 @@ The check walks the filters after the deferring one and consults that route's ov
 | Measure | Value |
 | --- | --- |
 | Routes checked | 10 |
-| Median per route | 7.0 µs |
-| Mean per route | 12.0 µs |
-| Slowest route | 54.3 µs |
-| All routes, total | 0.120 ms |
-| Parsing, 766 files | 32059 ms |
+| Median per route | 8.3 µs |
+| Mean per route | 16.3 µs |
+| p95 per route | 53.1 µs |
+| p99 per route | 76.1 µs |
+| Slowest route | 81.8 µs |
+| All routes, total | 0.163 ms |
+| Parsing, 766 files | 36548 ms |
 
 ## What this does not establish
 
